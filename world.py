@@ -171,6 +171,8 @@ async def main() -> None:
             # Maintain and tick all city cores
             await manage_city_cores(db, logger, resource_manager, city_cores, city_config_cache)
             await manage_buildings(db, logger, resource_manager, city_cores, {})  # cache dict outside loop if desired
+            await manage_ai_agents(db, logger, city_cores, {}, state.tick)  # now with profile-aware logging
+
             for city in city_cores.values():
                 await city.buildings.tick()
                 await city.tick(state.tick)
@@ -234,6 +236,71 @@ async def manage_buildings(db, logger, resource_manager, city_cores, building_co
                                              templates=templates)
             await city.buildings.load_state()
             await logger.info("Building manager initialized", player_id=pid)
+
+
+# --------------------------------------------------------------------------- #
+# --------------------------------------------------------------------------- #
+async def manage_ai_agents(db, logger, city_cores, ai_config_cache, world_tick):
+    """
+    AI Agent management helper — now with telemetry summary.
+    Idempotent, config-cached, and performance-friendly.
+    """
+    from game.ai.agents import AIAgent, AI_CONFIG_PATH, load_yaml
+
+    # --- Config caching -------------------------------------------------- #
+    if not ai_config_cache.get("config"):
+        config = await load_yaml(AI_CONFIG_PATH)
+        ai_config_cache["config"] = config
+        ai_config_cache["agents"] = {}
+        await logger.info(
+            "AI configuration loaded and cached",
+            profiles=list(config.get("profiles", {}).keys())
+        )
+    else:
+        config = dict(ai_config_cache["config"])
+
+    agents: dict[str, AIAgent] = ai_config_cache.get("agents", {})
+
+    # --- Initialize missing agents -------------------------------------- #
+    for pid, city in city_cores.items():
+        if pid not in agents:
+            agent = AIAgent(db=db, logger=logger, city_core=city, player_id=pid, config=config)
+            agents[pid] = agent
+            await logger.info(
+                "AI agent initialized",
+                player_id=pid,
+                profile=agent.profile_name
+            )
+
+    # --- Tick each active agent ----------------------------------------- #
+    for pid, agent in agents.items():
+        try:
+            await agent.think_and_act(world_tick)
+        except Exception as exc:
+            await logger.error(
+                "AI agent tick failed",
+                player_id=pid,
+                profile=agent.profile_name,
+                error=str(exc)
+            )
+
+    ai_config_cache["agents"] = agents
+
+    # --- Telemetry Summary (every N ticks) ------------------------------- #
+    telemetry_interval = int(config.get("telemetry_interval", 20))
+    if world_tick % telemetry_interval == 0:
+        summary = []
+        for pid, agent in agents.items():
+            status = "sleeping" if world_tick < agent.sleep_until else "awake"
+            summary.append({
+                "player_id": pid,
+                "profile": agent.profile_name,
+                "fatigue": round(agent.fatigue, 2),
+                "status": status,
+                "next_action_in": max(0, agent.sleep_until - world_tick)
+            })
+        await logger.info("AI telemetry snapshot", tick=world_tick, summary=summary)
+
 
 
 if __name__ == "__main__":
