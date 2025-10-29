@@ -1,0 +1,5 @@
+level: "INFO"                 # One of: DEBUG, INFO, WARN, ERROR
+db_enabled: true              # Write logs to the database as well as stdout
+flush_interval_ms: 2000       # DB flush interval for queued log entries
+format: "json"                # Currently only JSON lines are used
+source_name: "api"            # Will be overridden by world.py ("world")

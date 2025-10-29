@@ -1,0 +1,29 @@
+gold:
+  display_name: Gold
+  base_value: 100
+  starting_amount: 500
+  base_cap: 1000
+
+wood:
+  display_name: Wood
+  base_value: 10
+  starting_amount: 100
+  base_cap: 500
+
+stone:
+  display_name: Stone
+  base_value: 20
+  starting_amount: 50
+  base_cap: 500
+
+copper:
+  display_name: Copper
+  base_value: 50
+  starting_amount: 30
+  base_cap: 250
+
+food:
+  display_name: Food
+  base_value: 5
+  starting_amount: 200
+  base_cap: 1000

@@ -1,0 +1,73 @@
+buildings:
+  housing:
+    role: housing
+    category: capacity
+    base_cost: { wood: 50, stone: 30 }
+    base_modifiers: { population_cap: 200 }
+    scaling:
+      linear_rate: 0.2
+      exp_factor: 1.1
+      exp_power: 1.15
+    build_time: 4
+    build_time_scale: 1.25
+    max_level: 10
+
+  farm:
+    role: growth
+    category: production
+    required: { housing: 1 }
+    base_cost: { wood: 30, stone: 10 }
+    base_output: { food: 10 }
+    base_upkeep: { wood: 2 }
+    scaling:
+      linear_rate: 0.15
+      exp_factor: 1.1
+      exp_power: 1.2
+    build_time: 3
+    build_time_scale: 1.2
+    max_level: 10
+
+  lumber_mill:
+    role: growth
+    category: production
+    required: { housing: 1 }
+    base_cost: { wood: 20, stone: 20 }
+    base_output: { wood: 10 }
+    base_upkeep: { food: 2 }
+    scaling:
+      linear_rate: 0.15
+      exp_factor: 1.1
+      exp_power: 1.2
+    build_time: 3
+    build_time_scale: 1.2
+    max_level: 10
+
+  quarry:
+    role: growth
+    category: production
+    required: { housing: 2, lumber_mill: 2 }
+    base_cost: { wood: 40, stone: 20 }
+    base_output: { stone: 10 }
+    base_upkeep: { food: 3 }
+    scaling:
+      linear_rate: 0.15
+      exp_factor: 1.1
+      exp_power: 1.2
+    build_time: 4
+    build_time_scale: 1.25
+    max_level: 10
+
+  mine:
+    role: growth
+    category: production
+    required: { housing: 3, quarry: 2 }
+    base_cost: { wood: 50, stone: 30 }
+    base_output: { iron: 8 }
+    base_upkeep: { food: 4 }
+    scaling:
+      linear_rate: 0.15
+      exp_factor: 1.1
+      exp_power: 1.25
+    build_time: 4
+    build_time_scale: 1.25
+    max_level: 10

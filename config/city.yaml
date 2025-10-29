@@ -1,0 +1,7 @@
+starting_population: 100
+base_population_cap: 200
+base_tax_rate: 0.05
+base_growth_rate: 0.01
+food_consumption_per_citizen: 1.0
+base_upkeep_cost: 5
+productivity_modifier: 1.0

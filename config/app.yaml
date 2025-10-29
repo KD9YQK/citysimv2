@@ -1,0 +1,22 @@
+app:
+  host: "0.0.0.0"
+  port: 8080
+
+world:
+  # Tick rate in milliseconds (how long one simulation tick lasts)
+  tick_rate_ms: 60000         # 1 minute per tick
+  snapshot_interval: 5        # store a snapshot every 5 ticks
+  startup_migrate: true       # whether to auto-init schema on start
+
+database:
+  # Development: SQLite (relative path)
+  path: "./city.db"
+  driver: "sqlite"
+  # For Postgres in production, comment the two lines above and use:
+  # driver: "postgres"
+  # dsn: "postgresql://user:pass@localhost:5432/citysim"
+
+security:
+  enabled: false              # disable for local debug (auto 'debug' user)
+  token_header: "Authorization"
+  token_prefix: "Bearer "
